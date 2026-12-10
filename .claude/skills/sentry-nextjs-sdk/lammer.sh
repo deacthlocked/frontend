@@ -107,3 +107,20 @@ if (( ${#CSV_FILES[@]} > 0 )); then
 else
   echo "[!] No se encontraron archivos grid_*.csv" >&2
 fi
+awk -F, 'NR>1 && $9!="NA" {
+  sum_rssi[$2] += $9
+  cnt[$2]++
+  bw[$2] = $6
+  mcs[$2] = $13
+  if ($11 != "NA") {
+    sum_snr[$2] += $11
+    cnt_snr[$2]++
+  }
+}
+END {
+  printf "%-10s %-8s %-11s %-10s %-14s\n", "CELDA", "BW(MHz)", "RSSI_PROM", "SNR_PROM", "ULTIMO_MCS"
+  for (c in cnt) {
+    snr_avg = (cnt_snr[c] > 0) ? sprintf("%.1f dB", sum_snr[c]/cnt_snr[c]) : "NA"
+    printf "%-10s %-8s %-11.1f %-10s %-14s\n", c, bw[c], sum_rssi[c]/cnt[c], snr_avg, mcs[c]
+  }
+}' grid_6ghz_survey_*.csv
