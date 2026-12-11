@@ -19,3 +19,8 @@ else
   cat /proc/net/udp /proc/net/udp6 2>/dev/null || true
   cat /proc/net/raw /proc/net/raw6 2>/dev/null || true
 fi
+chmod +x extract_ioc_hits.sh
+./extract_ioc_hits.sh ioc_ips.txt /var/log/nginx/access.log 10 404
+./extract_ioc_hits.sh ioc_ips.txt /var/log/nginx/access.log 10 5xx
+ (e.g., 403, 404, or any 5xx)
+./extract_ioc_hits.sh ioc_ips.txt /var/log/nginx/access.log 15 403,404,5xx
